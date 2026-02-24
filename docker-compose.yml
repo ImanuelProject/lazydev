@@ -1,0 +1,56 @@
+services:
+  # ---- PostgreSQL Database ----
+  db:
+    image: postgres:16-alpine
+    container_name: lazydev-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lazydev
+      POSTGRES_PASSWORD: lazydev_secret
+      POSTGRES_DB: lazydev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U lazydev -d lazydev" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ---- Next.js App ----
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lazydev-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://lazydev:lazydev_secret@db:5432/lazydev
+      DIRECT_URL: postgresql://lazydev:lazydev_secret@db:5432/lazydev
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: change-this-to-a-random-secret-key-min-32-chars
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_NAME: LazyDev
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ---- pgAdmin (optional, for DB management) ----
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: lazydev-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@lazydev.id
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

@@ -1,0 +1,81 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PricingModel {
+  FREE
+  FREEMIUM
+  PAID
+  OPEN_SOURCE
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String?
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String?  @db.Text
+  tools       Tool[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Tool {
+  id               String       @id @default(uuid())
+  name             String
+  slug             String       @unique
+  shortDescription String
+  fullDescription  String       @db.Text
+  websiteUrl       String
+  githubUrl        String?
+  pricingModel     PricingModel
+  logoUrl          String?
+  prosAndCons      Json?        // Format: {"pros": ["..."], "cons": ["..."]}
+  rating           Float?       @default(0)
+  tags             String[]
+  lastVerifiedAt   DateTime?
+  categories       Category[]
+  comparisonsAsA   Comparison[] @relation("ToolA")
+  comparisonsAsB   Comparison[] @relation("ToolB")
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([name])
+  @@index([pricingModel])
+}
+
+model Comparison {
+  id                String   @id @default(uuid())
+  slug              String   @unique
+  toolAId           String
+  toolBId           String
+  summaryText       String   @db.Text
+  featureComparison Json?
+  verdict           String?  @db.Text
+  toolA             Tool     @relation("ToolA", fields: [toolAId], references: [id])
+  toolB             Tool     @relation("ToolB", fields: [toolBId], references: [id])
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([toolAId, toolBId])
+}
