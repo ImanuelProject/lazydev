@@ -1,11 +1,11 @@
-# ================================
-# Multi-stage Dockerfile for Next.js + Prisma
-# ================================
-
 # ---------- Stage 1: Dependencies ----------
 FROM node:22-alpine AS deps
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
+
+# Prisma config requires DATABASE_URL/DIRECT_URL at install time (postinstall runs prisma generate)
+ENV DATABASE_URL="postgresql://user:pass@localhost:5432/db"
+ENV DIRECT_URL="postgresql://user:pass@localhost:5432/db"
 
 COPY package.json package-lock.json* ./
 COPY prisma ./prisma/
@@ -18,15 +18,25 @@ FROM node:22-alpine AS builder
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
+ENV DATABASE_URL="postgresql://user:pass@localhost:5432/db"
+ENV DIRECT_URL="postgresql://user:pass@localhost:5432/db"
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-
-# Generate Prisma Client
-RUN npx prisma generate
 
 # Build Next.js (standalone)
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
+
+# ---------- Stage 3: Migrate ----------
+FROM node:22-alpine AS migrate
+RUN apk add --no-cache libc6-compat openssl
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
 
 # ---------- Stage 3: Production ----------
 FROM node:22-alpine AS runner
@@ -45,9 +55,7 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Copy Prisma files (needed at runtime for migrations)
-COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
+# Copy Prisma engines for runtime
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 

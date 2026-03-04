@@ -5,6 +5,8 @@ import { getTools } from "@/features/tools/services";
 import { getCategories } from "@/features/categories/services";
 import type { ToolCardData, CategoryWithCount } from "@/types";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const [toolsResult, categories] = await Promise.all([
     getTools({ page: 1, limit: 8, sort: "latest" }),

@@ -72,6 +72,11 @@ npx prisma migrate dev    # Jalankan migrasi
 npx prisma db seed        # Isi data awal
 ```
 
+Admin user default (bisa diubah via env `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`):
+
+- Email: `admin@lazydev.id`
+- Password: `admin123`
+
 ### 4. Run
 
 ```bash
@@ -165,3 +170,16 @@ npm run db:reset     # Reset database
 ## 📄 License
 
 MIT © [ImanuelProject](https://github.com/ImanuelProject)
+
+## Keamanan
+
+Gunakan `AUTH_TRUST_HOST=1` untuk environment lokal jika muncul error UntrustedHost.
+Jangan commit `.env` ke repo. Ganti `NEXTAUTH_SECRET`, `AUTH_SECRET`, dan password admin sebelum deploy publik.
+
+
+
+Gunakan `AUTH_TRUST_HOST=1` untuk environment lokal jika muncul error UntrustedHost.
+
+Jangan commit `.env` ke repo. Ganti `NEXTAUTH_SECRET
+AUTH_TRUST_HOST` dan password admin sebelum deploy publik.
+

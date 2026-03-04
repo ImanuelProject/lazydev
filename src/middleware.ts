@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { jwtVerify } from "jose";
+import { getToken } from "next-auth/jwt";
 
 export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
@@ -12,12 +12,15 @@ export async function middleware(request: NextRequest) {
     let isLoggedIn = false;
     let isAdmin = false;
 
-    if (token && process.env.NEXTAUTH_SECRET) {
+    const authSecret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+
+    if (token && authSecret) {
         try {
-            const secret = new TextEncoder().encode(process.env.NEXTAUTH_SECRET);
-            const { payload } = await jwtVerify(token, secret);
-            isLoggedIn = true;
-            isAdmin = payload.role === "ADMIN";
+            const sessionToken = await getToken({ req: request, secret: authSecret });
+            if (sessionToken) {
+                isLoggedIn = true;
+                isAdmin = sessionToken.role === "ADMIN";
+            }
         } catch {
             // Invalid or expired token
         }

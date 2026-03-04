@@ -10,8 +10,9 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
+    "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset",
-    "db:studio": "prisma studio"
+    "db:studio:env": "node scripts/prisma-studio-env.js"
   },
   "prisma": {
     "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"

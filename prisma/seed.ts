@@ -1,4 +1,3 @@
-import "dotenv/config";
 import { PrismaClient, PricingModel } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
@@ -8,19 +7,28 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@lazydev.id";
+const ADMIN_NAME = process.env.ADMIN_NAME || "Admin LazyDev";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+
 async function main() {
     console.log("🌱 Seeding database...");
+
+    if (process.env.SEED_ON_START === "0") {
+        console.log("SEED_ON_START=0, skipping seed.");
+        return;
+    }
 
     // ============================================
     // 1. Create Admin User
     // ============================================
-    const hashedPassword = await hash("admin123", 12);
+    const hashedPassword = await hash(ADMIN_PASSWORD, 12);
     const admin = await prisma.user.upsert({
-        where: { email: "admin@lazydev.id" },
-        update: {},
+        where: { email: ADMIN_EMAIL },
+        update: { name: ADMIN_NAME, password: hashedPassword, role: "ADMIN" },
         create: {
-            name: "Admin LazyDev",
-            email: "admin@lazydev.id",
+            name: ADMIN_NAME,
+            email: ADMIN_EMAIL,
             password: hashedPassword,
             role: "ADMIN",
         },

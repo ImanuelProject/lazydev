@@ -1,5 +1,4 @@
 // Prisma 7 configuration for LazyDev
-import "dotenv/config";
 import { defineConfig, env } from "prisma/config";
 
 export default defineConfig({

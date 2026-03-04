@@ -7,7 +7,12 @@ interface Tool {
     name: string;
     slug: string;
     shortDescription: string;
+    fullDescription?: string;
+    websiteUrl?: string;
+    githubUrl?: string | null;
     pricingModel: string;
+    logoUrl?: string | null;
+    tags?: string[];
     categories: { id: string; name: string }[];
     createdAt: string;
 }
@@ -26,6 +31,7 @@ export default function AdminToolsPage() {
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
     const [editingTool, setEditingTool] = useState<Tool | null>(null);
+    const [loadingDetail, setLoadingDetail] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
@@ -76,21 +82,34 @@ export default function AdminToolsPage() {
         setShowForm(true);
     }
 
-    function openEdit(tool: Tool) {
-        setEditingTool(tool);
-        setForm({
-            name: tool.name,
-            slug: tool.slug,
-            shortDescription: tool.shortDescription,
-            fullDescription: "",
-            websiteUrl: "",
-            githubUrl: "",
-            pricingModel: tool.pricingModel,
-            logoUrl: "",
-            tags: "",
-            categoryIds: tool.categories.map((c) => c.id),
-        });
+    async function openEdit(tool: Tool) {
         setShowForm(true);
+        setLoadingDetail(true);
+        setError("");
+
+        try {
+            const res = await fetch(`/api/tools/${tool.slug}`);
+            const json = await res.json();
+            const detail = json.data as Tool;
+
+            setEditingTool(detail);
+            setForm({
+                name: detail.name,
+                slug: detail.slug,
+                shortDescription: detail.shortDescription,
+                fullDescription: detail.fullDescription || "",
+                websiteUrl: detail.websiteUrl || "",
+                githubUrl: detail.githubUrl || "",
+                pricingModel: detail.pricingModel,
+                logoUrl: detail.logoUrl || "",
+                tags: detail.tags?.join(", ") || "",
+                categoryIds: detail.categories.map((c) => c.id),
+            });
+        } catch {
+            setError("Gagal mengambil detail tool");
+        } finally {
+            setLoadingDetail(false);
+        }
     }
 
     async function handleSubmit(e: React.FormEvent) {
@@ -235,7 +254,10 @@ export default function AdminToolsPage() {
                             <button onClick={() => { setShowForm(false); resetForm(); }} className="text-muted hover:text-foreground cursor-pointer">✕</button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                        {loadingDetail ? (
+                            <div className="p-6 text-sm text-muted-foreground">Memuat detail tool...</div>
+                        ) : (
+                            <form onSubmit={handleSubmit} className="p-6 space-y-4">
                             {error && (
                                 <div className="bg-danger/10 border border-danger/30 text-danger rounded-lg px-4 py-3 text-sm">{error}</div>
                             )}
@@ -324,7 +346,8 @@ export default function AdminToolsPage() {
                                     {saving ? "Menyimpan..." : editingTool ? "Update" : "Simpan"}
                                 </button>
                             </div>
-                        </form>
+                            </form>
+                        )}
                     </div>
                 </div>
             )}

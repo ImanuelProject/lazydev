@@ -8,11 +8,18 @@ interface Tool {
     slug: string;
 }
 
+interface FeatureRow {
+    feature: string;
+    toolA: string;
+    toolB: string;
+}
+
 interface Comparison {
     id: string;
     slug: string;
     summaryText: string;
     verdict: string | null;
+    featureComparison?: FeatureRow[] | null;
     toolA: Tool;
     toolB: Tool;
     createdAt: string;
@@ -24,6 +31,7 @@ export default function AdminComparisonsPage() {
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
     const [editingComp, setEditingComp] = useState<Comparison | null>(null);
+    const [loadingDetail, setLoadingDetail] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
@@ -68,17 +76,32 @@ export default function AdminComparisonsPage() {
         setShowForm(true);
     }
 
-    function openEdit(comp: Comparison) {
-        setEditingComp(comp);
-        setForm({
-            slug: comp.slug,
-            toolAId: comp.toolA.id,
-            toolBId: comp.toolB.id,
-            summaryText: comp.summaryText,
-            verdict: comp.verdict || "",
-            featureComparison: [{ feature: "", toolA: "", toolB: "" }],
-        });
+    async function openEdit(comp: Comparison) {
         setShowForm(true);
+        setLoadingDetail(true);
+        setError("");
+
+        try {
+            const res = await fetch(`/api/compare/${comp.slug}`);
+            const json = await res.json();
+            const detail = json.data as Comparison;
+
+            setEditingComp(detail);
+            setForm({
+                slug: detail.slug,
+                toolAId: detail.toolA.id,
+                toolBId: detail.toolB.id,
+                summaryText: detail.summaryText,
+                verdict: detail.verdict || "",
+                featureComparison: detail.featureComparison && detail.featureComparison.length > 0
+                    ? detail.featureComparison
+                    : [{ feature: "", toolA: "", toolB: "" }],
+            });
+        } catch {
+            setError("Gagal mengambil detail komparasi");
+        } finally {
+            setLoadingDetail(false);
+        }
     }
 
     function addFeatureRow() {
@@ -213,7 +236,10 @@ export default function AdminComparisonsPage() {
                             <button onClick={() => { setShowForm(false); resetForm(); }} className="text-muted hover:text-foreground cursor-pointer">✕</button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                        {loadingDetail ? (
+                            <div className="p-6 text-sm text-muted-foreground">Memuat detail komparasi...</div>
+                        ) : (
+                            <form onSubmit={handleSubmit} className="p-6 space-y-4">
                             {error && (
                                 <div className="bg-danger/10 border border-danger/30 text-danger rounded-lg px-4 py-3 text-sm">{error}</div>
                             )}
@@ -288,7 +314,8 @@ export default function AdminComparisonsPage() {
                                     {saving ? "Menyimpan..." : editingComp ? "Update" : "Simpan"}
                                 </button>
                             </div>
-                        </form>
+                            </form>
+                        )}
                     </div>
                 </div>
             )}
