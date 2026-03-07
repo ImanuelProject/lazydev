@@ -195,7 +195,8 @@ export default function AdminToolsPage() {
 
             {/* Table */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <table className="w-full">
+                <div className="overflow-x-auto">
+                    <table className="w-full min-w-[720px]">
                     <thead>
                         <tr className="border-b border-border">
                             <th className="text-left text-xs font-medium text-muted-foreground px-6 py-4 uppercase tracking-wider">Nama</th>
@@ -242,7 +243,8 @@ export default function AdminToolsPage() {
                             ))
                         )}
                     </tbody>
-                </table>
+                    </table>
+                </div>
             </div>
 
             {/* Modal Form */}
@@ -262,7 +264,7 @@ export default function AdminToolsPage() {
                                 <div className="bg-danger/10 border border-danger/30 text-danger rounded-lg px-4 py-3 text-sm">{error}</div>
                             )}
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-muted-foreground mb-1.5">Nama</label>
                                     <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required
@@ -287,7 +289,7 @@ export default function AdminToolsPage() {
                                     className="w-full px-3 py-2.5 bg-input border border-input-border rounded-lg text-foreground text-sm focus:outline-none focus:border-input-focus resize-none" />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-muted-foreground mb-1.5">Website URL</label>
                                     <input value={form.websiteUrl} onChange={(e) => setForm({ ...form, websiteUrl: e.target.value })} required type="url"
@@ -300,7 +302,7 @@ export default function AdminToolsPage() {
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-muted-foreground mb-1.5">Pricing Model</label>
                                     <select value={form.pricingModel} onChange={(e) => setForm({ ...form, pricingModel: e.target.value })}

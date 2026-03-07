@@ -116,7 +116,8 @@ export default function AdminCategoriesPage() {
 
             {/* Table */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <table className="w-full">
+                <div className="overflow-x-auto">
+                    <table className="w-full min-w-[640px]">
                     <thead>
                         <tr className="border-b border-border">
                             <th className="text-left text-xs font-medium text-muted-foreground px-6 py-4 uppercase tracking-wider">Nama</th>
@@ -157,7 +158,8 @@ export default function AdminCategoriesPage() {
                             ))
                         )}
                     </tbody>
-                </table>
+                    </table>
+                </div>
             </div>
 
             {/* Modal Form */}

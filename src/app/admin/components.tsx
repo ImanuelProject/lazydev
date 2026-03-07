@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { useState } from "react";
 
 const navItems = [
     {
@@ -50,14 +51,27 @@ const navItems = [
 export function AdminSidebar({
     userName,
     userEmail,
+    isOpen,
+    onClose,
 }: {
     userName: string;
     userEmail: string;
+    isOpen?: boolean;
+    onClose?: () => void;
 }) {
     const pathname = usePathname();
 
     return (
-        <aside className="fixed top-0 left-0 h-screen w-64 bg-sidebar border-r border-border flex flex-col z-40">
+        <>
+            {/* Overlay (mobile) */}
+            <div
+                className={`fixed inset-0 bg-black/60 z-30 md:hidden ${isOpen ? "block" : "hidden"}`}
+                onClick={onClose}
+            />
+            <aside
+                className={`fixed top-0 left-0 h-screen w-64 bg-sidebar border-r border-border flex flex-col z-40
+                transform transition-transform duration-200 md:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"} md:static md:block`}
+            >
             {/* Logo */}
             <div className="px-6 py-5 border-b border-border">
                 <Link href="/" className="flex items-center gap-2">
@@ -85,6 +99,7 @@ export function AdminSidebar({
                                 ? "bg-primary/10 text-primary"
                                 : "text-muted-foreground hover:bg-sidebar-hover hover:text-foreground"
                                 }`}
+                            onClick={onClose}
                         >
                             {item.icon}
                             {item.label}
@@ -116,6 +131,50 @@ export function AdminSidebar({
                     Logout
                 </button>
             </div>
-        </aside>
+            </aside>
+        </>
+    );
+}
+
+export function AdminShell({
+    userName,
+    userEmail,
+    children,
+}: {
+    userName: string;
+    userEmail: string;
+    children: React.ReactNode;
+}) {
+    const [open, setOpen] = useState(false);
+
+    return (
+        <div className="flex min-h-screen">
+            <AdminSidebar
+                userName={userName}
+                userEmail={userEmail}
+                isOpen={open}
+                onClose={() => setOpen(false)}
+            />
+
+            <div className="flex-1 md:ml-64">
+                {/* Mobile top bar */}
+                <div className="md:hidden sticky top-0 z-20 bg-background/90 backdrop-blur border-b border-border px-4 h-14 flex items-center gap-3">
+                    <button
+                        className="p-2 rounded-lg bg-input border border-input-border text-foreground"
+                        onClick={() => setOpen(true)}
+                        aria-label="Open menu"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <span className="text-sm font-semibold">Admin Panel</span>
+                </div>
+
+                <main className="p-4 md:p-8">
+                    {children}
+                </main>
+            </div>
+        </div>
     );
 }

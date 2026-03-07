@@ -61,7 +61,8 @@ export default async function ComparePage({ params }: Props) {
                             <div className="px-6 py-4 border-b border-border">
                                 <h2 className="text-lg font-bold text-foreground">Perbandingan Fitur</h2>
                             </div>
-                            <table className="w-full">
+                            <div className="overflow-x-auto">
+                                <table className="w-full min-w-[720px]">
                                 <thead>
                                     <tr className="border-b border-border">
                                         <th className="text-left text-xs font-medium text-muted-foreground px-6 py-3 uppercase tracking-wider">Fitur</th>
@@ -78,7 +79,8 @@ export default async function ComparePage({ params }: Props) {
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                                </table>
+                            </div>
                         </div>
                     )}
 

@@ -188,7 +188,8 @@ export default function AdminComparisonsPage() {
 
             {/* Table */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <table className="w-full">
+                <div className="overflow-x-auto">
+                    <table className="w-full min-w-[720px]">
                     <thead>
                         <tr className="border-b border-border">
                             <th className="text-left text-xs font-medium text-muted-foreground px-6 py-4 uppercase tracking-wider">Tools</th>
@@ -224,7 +225,8 @@ export default function AdminComparisonsPage() {
                             ))
                         )}
                     </tbody>
-                </table>
+                    </table>
+                </div>
             </div>
 
             {/* Modal Form */}
@@ -250,7 +252,7 @@ export default function AdminComparisonsPage() {
                                     className="w-full px-3 py-2.5 bg-input border border-input-border rounded-lg text-foreground text-sm focus:outline-none focus:border-input-focus" />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-muted-foreground mb-1.5">Tool A</label>
                                     <select value={form.toolAId} onChange={(e) => setForm({ ...form, toolAId: e.target.value })} required
@@ -290,7 +292,7 @@ export default function AdminComparisonsPage() {
                                 </div>
                                 <div className="space-y-2">
                                     {form.featureComparison.map((row, idx) => (
-                                        <div key={idx} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center">
+                                        <div key={idx} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center">
                                             <input value={row.feature} onChange={(e) => updateFeatureRow(idx, "feature", e.target.value)} placeholder="Fitur"
                                                 className="px-3 py-2 bg-input border border-input-border rounded-lg text-foreground text-sm focus:outline-none focus:border-input-focus" />
                                             <input value={row.toolA} onChange={(e) => updateFeatureRow(idx, "toolA", e.target.value)} placeholder="Tool A"
@@ -298,7 +300,7 @@ export default function AdminComparisonsPage() {
                                             <input value={row.toolB} onChange={(e) => updateFeatureRow(idx, "toolB", e.target.value)} placeholder="Tool B"
                                                 className="px-3 py-2 bg-input border border-input-border rounded-lg text-foreground text-sm focus:outline-none focus:border-input-focus" />
                                             <button type="button" onClick={() => removeFeatureRow(idx)}
-                                                className="text-danger hover:text-danger-hover text-sm cursor-pointer px-1">✕</button>
+                                                className="text-danger hover:text-danger-hover text-sm cursor-pointer px-1 md:justify-self-center">✕</button>
                                         </div>
                                     ))}
                                 </div>
