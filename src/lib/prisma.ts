@@ -9,6 +9,8 @@ const globalForPrisma = globalThis as unknown as {
 function createPrismaClient() {
     const pool = new pg.Pool({
         connectionString: process.env.DATABASE_URL,
+        max: Number(process.env.PG_POOL_MAX ?? 5),
+        idleTimeoutMillis: Number(process.env.PG_POOL_IDLE_MS ?? 10_000),
     });
     const adapter = new PrismaPg(pool);
     return new PrismaClient({ adapter });
